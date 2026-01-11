@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ERP Attendance Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            padding: 40px;
+        }
+        .box {
+            background: white;
+            padding: 20px;
+            max-width: 700px;
+            margin: auto;
+            border-radius: 8px;
+        }
+        textarea {
+            width: 100%;
+            height: 220px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px;
+            width: 100%;
+            background: #2563eb;
+            color: white;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .result {
+            margin-top: 20px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>ERP Attendance Calculator</h2>
+
+    <p>Paste full ERP Attendance Report below:</p>
+
+    <textarea id="erpData" placeholder="Paste ERP table here..."></textarea>
+
+    <button onclick="calculateAttendance()">Calculate</button>
+
+    <div class="result" id="output"></div>
+</div>
+
+<script>
+function calculateAttendance() {
+    const text = document.getElementById("erpData").value.trim();
+    const lines = text.split("\n");
+
+    let totalPresent = 0;
+    let totalAbsent = 0;
+
+    for (let line of lines) {
+        let cols = line.split(/\s+/);
+
+        // ERP rows usually have numbers at fixed positions
+        // Present = column before OD
+        // Absent = second last number
+
+        let numbers = cols.filter(c => !isNaN(c));
+
+        if (numbers.length >= 3) {
+            let present = parseInt(numbers[numbers.length - 4]);
+            let absent  = parseInt(numbers[numbers.length - 2]);
+
+            if (!isNaN(present) && !isNaN(absent)) {
+                totalPresent += present;
+                totalAbsent += absent;
+            }
+        }
+    }
+
+    let totalLectures = totalPresent + totalAbsent;
+    let percentage = (totalPresent / totalLectures) * 100;
+
+    let needed = 0;
+    let p = totalPresent;
+    let t = totalLectures;
+
+    while ((p / t) * 100 < 75) {
+        p++;
+        t++;
+        needed++;
+    }
+
+    document.getElementById("output").innerHTML = `
+        <b>Total Present:</b> ${totalPresent}<br>
+        <b>Total Lectures:</b> ${totalLectures}<br>
+        <b>Overall Attendance:</b> ${percentage.toFixed(2)}%<br><br>
+        ${percentage >= 75 
+            ? "✅ You are SAFE (75% complete)"
+            : `❌ You need <b>${needed}</b> more lectures to reach 75%`
+        }
+    `;
+}
+
+</script>
+<script src="script.js"></script>
+</body>
+</html>
